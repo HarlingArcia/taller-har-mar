@@ -11,10 +11,8 @@ class ClienteController extends Controller
 {
     public function index()
     {
-        // Extraemos todos los clientes de la base de datos
-        $clientes = Cliente::all();
-        
-        // Los enviamos a la vista
+        // Trae los clientes junto con sus vehículos de la base de datos
+        $clientes = Cliente::with('vehiculos')->get();
         return view('clientes.index', compact('clientes'));
     }
 
@@ -25,20 +23,21 @@ class ClienteController extends Controller
 
     public function store(Request $request)
     {
-        // 1. Validaciones automáticas de Laravel (Evita duplicados de cédula y placa)
+        // 1. Validaciones automáticas de Laravel (Evita duplicados y valida el nuevo campo mecánico)
         $request->validate([
             'nombre' => 'required|string',
             'apellido' => 'required|string',
-            'cedula' => 'required|string|unique:clientes,cedula', // No permite duplicar Cliente
+            'cedula' => 'required|string|unique:clientes,cedula', 
             'telefono' => 'required|string',
             'email' => 'nullable|email',
             'lugar' => 'required|string',
             'sexo' => 'required|string',
-            'placa' => 'required|string|unique:vehiculos,placa', // No permite duplicar Vehículo
+            'placa' => 'required|string|unique:vehiculos,placa', 
             'marca' => 'required|string',
             'tipo' => 'required|string',
-            'fecha_cita' => 'required|date|after:today', // Fuerza a que sea de "un día para otro" (mañana en adelante)
+            'fecha_cita' => 'required|date|after:today', 
             'descripcion_falla' => 'required|string',
+            'mecanico' => 'required|string', // Validación del nuevo campo mecánico
         ], [
             'cedula.unique' => 'Este cliente ya se encuentra registrado en el sistema.',
             'placa.unique' => 'Este vehículo ya se encuentra registrado en el sistema.',
@@ -52,12 +51,12 @@ class ClienteController extends Controller
             return back()->withInput()->withErrors(['fecha_cita' => 'El cupo para este día ya está lleno. No se permiten 2 citas el mismo día.']);
         }
 
-        // 3. Si todo está correcto, guardamos de forma encadenada para mantener la integridad:
+        // 3. Guardar de forma encadenada en MySQL para mantener la integridad:
         
-        // Guardar Cliente
+        // Guardar el Cliente
         $cliente = Cliente::create($request->all());
 
-        // Guardar Vehículo vinculándolo al cliente creado
+        // Guardar el Vehículo vinculándolo al cliente creado
         $vehiculo = Vehiculo::create([
             'cliente_id' => $cliente->id,
             'placa' => $request->placa,
@@ -65,14 +64,15 @@ class ClienteController extends Controller
             'tipo' => $request->tipo,
         ]);
 
-        // Guardar Cita vinculándola al vehículo creado
+        // Guardar la Cita vinculándola al vehículo y asignando el mecánico escogido
         Cita::create([
             'vehiculo_id' => $vehiculo->id,
             'fecha_cita' => $request->fecha_cita,
             'descripcion_falla' => $request->descripcion_falla,
+            'mecanico' => $request->mecanico, // Guarda el nombre del mecánico
         ]);
 
-        // Redireccionar con mensaje de éxito
+        // Redireccionar a la tabla de clientes con mensaje de éxito
         return redirect('/clientes')->with('success', 'Registro completado con éxito.');
     }
 }

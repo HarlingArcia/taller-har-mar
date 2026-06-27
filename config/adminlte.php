@@ -306,11 +306,25 @@ return [
             'icon' => 'fas fa-fw fa-tachometer-alt',
         ],
         ['header' => 'MÓDULOS PRINCIPALES'],
-        [
-            'text' => 'Clientes',
-            'url'  => 'clientes',
-            'icon' => 'fas fa-fw fa-users',
-        ],
+         [
+            'text'    => 'Gestión de Clientes',
+            'icon'    => 'fas fa-users',
+            'submenu' => [
+                [
+                    'text' => 'Ver Clientes',
+                    'url'  => 'clientes',
+                    'icon' => 'fas fa-list',
+                ],
+                [
+                    'text' => 'Agregar Cliente',
+                    'url'  => 'clientes/crear',
+                    'icon' => 'fas fa-user-plus text-success',
+                ],
+            ],
+        // <-- Asegúrate de que esta coma quede ahí
+
+        // ... Abajo continuarán los botones de Vehículos, Citas, Mecánicos, etc. ...
+    ],
         [
             'text' => 'Vehículos',
             'url'  => 'vehiculos',

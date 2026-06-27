@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Vehículos')
+@section('title', 'Vehículos | Taller Har-Mar')
 
 @section('content_header')
     <h1>Gestión de Vehículos</h1>
@@ -19,6 +19,7 @@
                         <th>Placa</th>
                         <th>Marca</th>
                         <th>Tipo</th>
+                        <th>Dueño del Vehículo</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -28,6 +29,13 @@
                         <td>{{ $vehiculo->placa }}</td>
                         <td>{{ $vehiculo->marca }}</td>
                         <td>{{ $vehiculo->tipo }}</td>
+                        <td>
+                            @if($vehiculo->cliente)
+                                {{ $vehiculo->cliente->nombre }} {{ $vehiculo->cliente->apellido }}
+                            @else
+                                <span class="text-danger">Sin dueño asignado</span>
+                            @endif
+                        </td>
                     </tr>
                     @endforeach
                 </tbody>

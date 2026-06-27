@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Resumen')
+@section('title', 'Resumen | Taller Har-Mar')
 
 @section('content_header')
     <h1>Panel de Control Principal</h1>
@@ -54,5 +54,32 @@
                 <a href="{{ url('/citas') }}" class="small-box-footer">Ver citas <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
+    </div>
+
+    <h4 class="mt-4 mb-3 text-secondary">Últimos Comentarios de Clientes</h4>
+    <div class="row">
+        @forelse($reseñas as $reseña)
+            <div class="col-md-4">
+                <div class="card card-outline card-danger">
+                    <div class="card-header">
+                        <h3 class="card-title font-weight-bold">
+                            <i class="fas fa-comment-dots text-danger"></i> {{ $reseña->nombre_cliente }}
+                        </h3>
+                    </div>
+                    <div class="card-body text-muted">
+                        "{{ $reseña->mensaje }}"
+                    </div>
+                    <div class="card-footer text-right text-sm text-muted py-1">
+                        Hace {{ $reseña->created_at->diffForHumans() }}
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="alert alert-default-secondary">
+                    <i class="fas fa-info-circle"></i> Aún no hay reseñas o quejas registradas en el sistema.
+                </div>
+            </div>
+        @endforelse
     </div>
 @stop
